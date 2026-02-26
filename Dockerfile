@@ -8,6 +8,7 @@ RUN echo "Updating apt-get and installing dependencies..." && \
     apt-get -y update > /dev/null && \
     apt-get -y upgrade --no-install-recommends > /dev/null && \
     apt-get -y install --no-install-recommends > /dev/null \
+    ca-certificates \
     git-core \
     build-essential \
     g++ \
@@ -17,13 +18,13 @@ RUN echo "Updating apt-get and installing dependencies..." && \
     pkg-config && \
     rm -rf /var/lib/apt/lists/*
 
-ARG VROOM_EXPRESS_RELEASE=master
+ARG VROOM_EXPRESS_RELEASE=v0.12.0
 
 # clone here, since the runner image doesn't have git installed
 RUN echo "Cloning and installing vroom-express release/branch ${VROOM_EXPRESS_RELEASE}..." && \
     git clone --branch $VROOM_EXPRESS_RELEASE --single-branch https://github.com/VROOM-Project/vroom-express.git
 
-ARG VROOM_RELEASE=master
+ARG VROOM_RELEASE=v1.14.0
 
 RUN echo "Cloning and installing vroom release/branch ${VROOM_RELEASE}..." && \
     git clone --branch $VROOM_RELEASE  --single-branch --recurse-submodules https://github.com/VROOM-Project/vroom.git && \
@@ -58,6 +59,7 @@ RUN apt-get update > /dev/null && \
       libglpk40 \
       > /dev/null && \
     rm -rf /var/lib/apt/lists/* && \
+    npm install -g npm@^10 --no-audit --no-fund --ignore-scripts && \
     npm config set loglevel error && \
     npm pkg set \
       'overrides.cross-spawn'='>=7.0.5' \
@@ -67,8 +69,8 @@ RUN apt-get update > /dev/null && \
       'overrides.glob'='>=10.5.0' \
       'overrides.brace-expansion'='>=2.0.2' \
       'overrides.diff'='>=5.2.2' && \
-    npm install --omit=dev && \
-    npm audit fix --no-audit --no-fund || true && \
+    npm install --omit=dev --ignore-scripts && \
+    { npm audit fix --omit=dev --no-audit --no-fund || true; } && \
     mkdir /conf && \
     chown -R node:node /vroom-express /conf
 
